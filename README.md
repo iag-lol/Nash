@@ -1,36 +1,144 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Maison Privée - Plataforma premium de contenido privado
 
-## Getting Started
+Aplicación full-stack con Next.js + Supabase + Flow para suscripciones, compras individuales y donaciones.
 
-First, run the development server:
+## Stack
+
+- Next.js (App Router) + TypeScript
+- Supabase Auth (email/password + Google OAuth)
+- PostgreSQL + RLS
+- Supabase Storage privado + signed URLs
+- Flow API (checkout + webhook)
+
+## Funcionalidades implementadas
+
+- Landing premium y feed tipo red social privada
+- Registro, login, Google login y recuperación de contraseña
+- Perfil de creadora y secciones públicas
+- Checkout unificado para:
+  - Suscripción mensual
+  - Compra individual
+  - Donación
+- Webhook Flow para validar pago y activar acceso
+- Panel privado de creadora con métricas y gestión base
+- Esquema SQL completo con RLS y políticas
+- Endpoint de signed URL con autorización backend
+
+## Requisitos
+
+- Node.js 20+
+- Cuenta Supabase
+- Cuenta Flow (sandbox o producción)
+
+## Variables de entorno
+
+Copia `.env.example` a `.env.local` y completa:
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+NEXT_PUBLIC_SUPABASE_URL=
+NEXT_PUBLIC_SUPABASE_ANON_KEY=
+SUPABASE_SERVICE_ROLE_KEY=
+FLOW_API_KEY=
+FLOW_SECRET_KEY=
+FLOW_BASE_URL=https://sandbox.flow.cl/api
+NEXT_PUBLIC_APP_URL=http://localhost:3000
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Base de datos y seguridad
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+1. Crea tu proyecto en Supabase.
+2. Ejecuta la migración SQL:
+   - `supabase/migrations/20260505_init_private_content_platform.sql`
+3. Verifica que RLS quede activo en tablas y que exista bucket privado `private_media`.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Configuración Auth
 
-## Learn More
+En Supabase Auth:
 
-To learn more about Next.js, take a look at the following resources:
+- Habilita proveedor Google.
+- Configura Redirect URL:
+  - `http://localhost:3000/auth/callback`
+  - `https://tu-dominio.com/auth/callback`
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Configuración Flow
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+- Usa `FLOW_BASE_URL=https://sandbox.flow.cl/api` para pruebas.
+- El endpoint webhook es:
+  - `https://tu-dominio.com/api/flow/webhook`
+- Flow enviará `token` por POST; backend consulta `payment/getStatus` y actualiza:
+  - `payments`
+  - `subscriptions` (si pago de suscripción)
+  - `purchases` (si pago individual)
+  - `donations` (si donación)
 
-## Deploy on Vercel
+## Ejecutar
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+```bash
+npm install
+npm run dev
+```
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Abrir: `http://localhost:3000`
+
+## Seed demo real en Supabase
+
+Cuando configures tu `NEXT_PUBLIC_SUPABASE_URL` real (no `example.supabase.co`), ejecuta:
+
+```bash
+npm run seed:demo
+```
+
+Esto crea:
+
+- Perfil de creadora con portada/avatar
+- Publicaciones demo con imágenes y video
+- Usuario admin
+- Usuario premium con suscripción activa
+
+Credenciales creadas por el seed:
+
+- Admin: `admin@maisonprivee.local` / `AdminPro123!`
+- Premium: `premium@maisonprivee.local` / `Premium123!`
+
+## Rutas principales
+
+- `/`
+- `/login`
+- `/register`
+- `/profile`
+- `/feed`
+- `/post/[id]`
+- `/subscribe`
+- `/checkout`
+- `/payment/success`
+- `/payment/error`
+- `/account`
+- `/account/subscription`
+- `/account/purchases`
+- `/creator/dashboard`
+- `/creator/posts`
+- `/creator/posts/new`
+- `/creator/payments`
+- `/creator/subscribers`
+- `/creator/settings`
+
+## Seguridad implementada
+
+- RLS por tabla con políticas por usuario/rol
+- Control de acceso de contenido en backend
+- Storage privado y signed URLs temporales
+- Protección de rutas privadas con middleware
+- Flujo de pagos validado por webhook
+
+## Nota anti-copia
+
+La app aplica medidas razonables (context menu off, drag off, overlays, URLs temporales),
+pero no existe bloqueo 100% efectivo contra capturas de pantalla en navegadores.
+
+## Pendientes recomendados para producción
+
+- Watermark dinámica por usuario en imágenes/video
+- Moderación avanzada de comentarios
+- Colas/retries para webhook
+- Auditoría y alertas de fraude/pagos
+- Tests E2E de flujos de acceso y checkout

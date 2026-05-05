@@ -1,26 +1,96 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --background: #fffafc;
+  --foreground: #302532;
+  --pink-300: #eca4bf;
+  --pink-400: #dc749c;
+  --pink-500: #c75280;
+  --pink-600: #9d3f63;
+  --rose-100: #fdf0f5;
+  --rose-200: #f8dae6;
+  --rose-300: #f0c2d4;
+  --beige-100: #fff4ea;
+  --gold-300: #f3ceb0;
+  --gold-400: #e6b68b;
+  --ring: rgba(199, 82, 128, 0.22);
+  --text-strong: #2d2130;
+  --text-soft: #7b6877;
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --font-sans: var(--font-manrope);
+  --font-serif: var(--font-playfair);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+* {
+  border-color: rgba(246, 216, 228, 0.6);
 }
 
 body {
-  background: var(--background);
+  min-height: 100vh;
+  background:
+    radial-gradient(circle at 100% -10%, rgba(241, 179, 206, 0.42), transparent 42%),
+    radial-gradient(circle at -10% 85%, rgba(251, 224, 201, 0.48), transparent 45%),
+    var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-manrope), sans-serif;
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  font-family: var(--font-playfair), serif;
+  letter-spacing: -0.01em;
+}
+
+.page-glow {
+  pointer-events: none;
+  position: fixed;
+  inset: 0;
+  background:
+    radial-gradient(circle at 5% 8%, rgba(255, 255, 255, 0.85), transparent 35%),
+    radial-gradient(circle at 86% 20%, rgba(245, 206, 226, 0.16), transparent 40%);
+  z-index: -1;
+}
+
+.nav-link {
+  border-radius: 999px;
+  padding: 0.48rem 0.9rem;
+  font-size: 0.845rem;
+  font-weight: 600;
+  color: var(--text-soft);
+  transition: all 0.2s ease;
+}
+
+.nav-link:hover {
+  background-color: var(--rose-100);
+  color: var(--pink-600);
+}
+
+.hero-gradient {
+  background:
+    linear-gradient(130deg, rgba(255, 255, 255, 0.83), rgba(255, 245, 248, 0.75)),
+    radial-gradient(circle at 20% 0%, rgba(248, 176, 205, 0.35), transparent 45%);
+}
+
+.fade-rise {
+  animation: fade-rise 0.55s ease-out;
+}
+
+@keyframes fade-rise {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
