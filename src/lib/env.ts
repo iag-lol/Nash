@@ -14,11 +14,34 @@ const serverEnvSchema = z.object({
   ADMIN_EMAILS: z.string().optional(),
 });
 
-export const publicEnv = publicEnvSchema.parse({
-  NEXT_PUBLIC_SUPABASE_URL: process.env.NEXT_PUBLIC_SUPABASE_URL,
-  NEXT_PUBLIC_SUPABASE_ANON_KEY: process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY,
-  NEXT_PUBLIC_APP_URL: process.env.NEXT_PUBLIC_APP_URL,
-});
+type PublicEnv = z.infer<typeof publicEnvSchema>;
+let cachedPublicEnv: PublicEnv | null = null;
+
+export function getPublicEnv() {
+  if (cachedPublicEnv) {
+    return cachedPublicEnv;
+  }
+
+  cachedPublicEnv = publicEnvSchema.parse({
+    NEXT_PUBLIC_SUPABASE_URL: process.env.NEXT_PUBLIC_SUPABASE_URL,
+    NEXT_PUBLIC_SUPABASE_ANON_KEY: process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY,
+    NEXT_PUBLIC_APP_URL: process.env.NEXT_PUBLIC_APP_URL,
+  });
+
+  return cachedPublicEnv;
+}
+
+export const publicEnv: PublicEnv = {
+  get NEXT_PUBLIC_SUPABASE_URL() {
+    return getPublicEnv().NEXT_PUBLIC_SUPABASE_URL;
+  },
+  get NEXT_PUBLIC_SUPABASE_ANON_KEY() {
+    return getPublicEnv().NEXT_PUBLIC_SUPABASE_ANON_KEY;
+  },
+  get NEXT_PUBLIC_APP_URL() {
+    return getPublicEnv().NEXT_PUBLIC_APP_URL;
+  },
+};
 
 let cachedServerEnv: z.infer<typeof serverEnvSchema> | null = null;
 
